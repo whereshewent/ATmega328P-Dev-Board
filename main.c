@@ -1,4 +1,4 @@
-/*
+﻿/*
  * project.c
  *
  * Created: 11.11.2026 16.36.14
@@ -19,10 +19,9 @@
 #define NUM_TASKS 5 
 #define MIN_FREQ 50
 #define MAX_FREQ 1000
-// Volatile should be use when a variable is shared with ISR
-uint16_t pot_val, target_freq = MIN_FREQ;
-int16_t usart_offset = 0;
+static int16_t pot_val = 0, target_freq = MIN_FREQ, usart_offset = 0;
 
+// Volatile should be use when a variable is shared with ISR
 /* These cooperative scheduling functions are revised based on the course's code template*/
 volatile struct 
 {
@@ -263,9 +262,9 @@ void USART_rx(void)
 		// The content of UDR0 will be flushed right after it is read so a dummy variable is needed here
 		uint8_t c = UDR0;
 		// Only adjust the offset if it results in frequency that belongs to the target range
-		if (c == '-' && target_freq + usart_offset >= MIN_FREQ)
+		if (c == '-' && pot_val + usart_offset >= MIN_FREQ)
 			usart_offset -= 10;
-		else if (c == '+' && target_freq + usart_offset <= MAX_FREQ)
+		else if (c == '+' && pot_val + usart_offset <= MAX_FREQ)
 			usart_offset += 10;
 	}
 }
@@ -289,7 +288,7 @@ void init_tasks(void)
 	add_task(2, sounder_update, 70, 49);
 	// Check offset input from user every 20 ms
 	add_task(3, USART_rx, 0, 19);
-	// Print the updated output of frequency and offset to terminal every 2 ms 
+	// Print the updated output of frequency and offset to terminal every other second
 	add_task(4, USART_tx, 80, 1999);
 }
 
